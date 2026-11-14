@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SCOOP!</title>
+  <meta name="description" content="SCOOP! — le magazine people, ses exclus et ses enquêtes.">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="color-scheme" content="dark">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SCOOP!">
+
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <!-- Icônes réutilisables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-check"viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <a class="logo" href="#/" aria-label="SCOOP! — accueil">SCOOP<span class="logo-bang">!</span></a>
+    <p class="header-date" id="header-date"></p>
+    <a class="icon-btn" href="#/recherche" aria-label="Rechercher une personnalité">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    </a>
+  </header>
+
+  <main id="main" class="site-main">
+
+    <!-- ===================== ACCUEIL ===================== -->
+    <section class="view view-home" data-view="home" aria-labelledby="home-title">
+
+      <div class="ticker" aria-label="Flash info">
+        <span class="ticker-label"><span class="live-dot" aria-hidden="true"></span>Flash</span>
+        <div class="ticker-track">
+          <ul class="ticker-list" id="ticker-list"></ul>
+        </div>
+      </div>
+
+      <div class="hero">
+        <p class="eyebrow">Édition du jour</p>
+        <h1 id="home-title" class="display" tabindex="-1">Les exclus<br>qui font <em>scandale</em>.</h1>
+        <p class="lead">Couples, fortunes, soirées privées : toutes les coulisses de la vie des stars.</p>
+        <a class="btn btn-lg" href="#/recherche">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          Rechercher une personnalité
+        </a>
+      </div>
+
+      <article class="featured" id="featured"></article>
+
+      <section class="block" aria-labelledby="trending-title">
+        <div class="block-head">
+          <h2 id="trending-title" class="block-title">Les plus lus</h2>
+          <span class="block-hint" aria-hidden="true">Glissez →</span>
+        </div>
+        <ol class="rail" id="trending-list"></ol>
+      </section>
+
+      <section class="block" aria-labelledby="latest-title">
+        <div class="block-head">
+          <h2 id="latest-title" class="block-title">Dernières révélations</h2>
+        </div>
+        <ul class="feed" id="latest-list"></ul>
+      </section>
+
+      <aside class="cta-band">
+        <p class="cta-band-kicker">Base de données SCOOP!</p>
+        <p class="cta-band-title">Une star vous intrigue&nbsp;? Accédez à son dossier.</p>
+        <a class="btn btn-light" href="#/recherche">
+          Rechercher une personnalité
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+      </aside>
+    </section>
+
+    <!-- ===================== RECHERCHE ===================== -->
+    <section class="view view-search" data-view="search" aria-labelledby="search-title" hidden>
+      <a class="back-link" href="#/">
+        <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+        Accueil
+      </a>
+
+      <p class="eyebrow">Base de données</p>
+      <h1 id="search-title" class="page-title" tabindex="-1">Rechercher une personnalité</h1>
+      <p class="lead lead-sm">Sélectionnez une personnalité pour accéder à son dossier exclusif.</p>
+
+      <div class="panel">
+        <span class="step-num" aria-hidden="true">01</span>
+        <label class="field-label" for="person-input" id="person-label">Personnalité</label>
+        <div class="combo" id="combo">
+          <div class="combo-field">
+            <svg class="icon combo-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input
+              id="person-input"
+              class="input combo-input"
+              type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="person-list"
+              aria-labelledby="person-label"
+              placeholder="Tapez ou choisissez un nom"
+              autocomplete="off"
+              autocapitalize="words"
+              spellcheck="false">
+            <button class="combo-toggle" type="button" id="combo-toggle" tabindex="-1" aria-label="Afficher la liste des personnalités">
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
+          <ul class="combo-list" id="person-list" role="listbox" aria-labelledby="person-label" hidden></ul>
+        </div>
+        <p class="field-hint" id="combo-count" aria-live="polite"></p>
+      </div>
+
+      <form class="panel panel-promo" id="promo-form" novalidate hidden>
+        <span class="step-num" aria-hidden="true">02</span>
+        <p class="selected-line">
+          <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+          <span>Personnalité sélectionnée&nbsp;: <strong id="selected-name"></strong></span>
+        </p>
+        <label class="field-label" for="promo-input">Entrez votre code promotionnel pour débloquer votre recherche.</label>
+        <div class="promo-field">
+          <svg class="icon combo-icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          <input
+            id="promo-input"
+            class="input promo-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            autocorrect="off"
+            spellcheck="false"
+            aria-describedby="promo-error">
+        </div>
+        <p class="field-error" id="promo-error" role="alert"></p>
+        <button class="btn btn-lg btn-block" type="submit">
+          Lancer ma recherche
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- ===================== RÉSULTATS (générique) ===================== -->
+    <section class="view view-results" data-view="results" aria-labelledby="results-title" hidden>
+      <a class="back-link" href="#/recherche">
+        <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+        Nouvelle recherche
+      </a>
+
+      <p class="eyebrow">Accès débloqué</p>
+      <h1 id="results-title" class="page-title" tabindex="-1">Résultats de recherche</h1>
+
+      <div class="result-card">
+        <p class="result-kicker">Personnalité</p>
+        <p class="result-name" id="result-name"></p>
+        <p class="result-meta">0 article exclusif · Base mise à jour aujourd’hui</p>
+        <div class="result-placeholder">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <p>Aucun dossier exclusif n’est disponible pour cette personnalité à ce jour. Notre rédaction suit son actualité de près&nbsp;: revenez prochainement.</p>
+        </div>
+      </div>
+
+      <a class="btn btn-ghost btn-block" href="#/recherche">Rechercher une autre personnalité</a>
+    </section>
+
+    <!-- ===================== DOSSIER ===================== -->
+    <section class="view view-dossier" data-view="dossier" aria-labelledby="dossier-title" hidden>
+      <div class="dossier-cover" id="dossier-cover"></div>
+      <div class="dossier-head">
+        <p class="dossier-kicker"><span class="tag">Dossier exclusif</span><span>Résultats de recherche</span></p>
+        <h1 id="dossier-title" class="dossier-title" tabindex="-1"></h1>
+        <p class="dossier-intro" id="dossier-intro"></p>
+        <p class="meta dossier-meta" id="dossier-meta"></p>
+      </div>
+
+      <div class="block-head">
+        <h2 class="block-title">Les articles du dossier</h2>
+      </div>
+      <ul class="story-list" id="story-list"></ul>
+
+      <a class="btn btn-ghost btn-block dossier-new" href="#/recherche">Rechercher une autre personnalité</a>
+    </section>
+
+    <!-- ===================== ARTICLE ===================== -->
+    <article class="view view-article" data-view="article" aria-labelledby="article-title" hidden>
+      <a class="back-link" href="#/resultats">
+        <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+        Retour au dossier
+      </a>
+      <header class="article-head">
+        <p class="meta"><span class="tag" id="article-tag"></span><span id="article-dossier"></span></p>
+        <h1 id="article-title" class="article-title" tabindex="-1"></h1>
+        <p class="article-standfirst" id="article-standfirst"></p>
+        <p class="byline" id="article-byline"></p>
+      </header>
+      <div class="article-body" id="article-body"></div>
+
+      <aside class="article-more">
+        <div class="block-head">
+          <h2 class="block-title">Dans le même dossier</h2>
+        </div>
+        <ul class="more-list" id="more-list"></ul>
+      </aside>
+
+      <a class="btn btn-lg btn-block" href="#/resultats">
+        <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+        Retour au dossier
+      </a>
+    </article>
+
+  </main>
+
+  <!-- ===================== VISIONNEUSE PHOTO ===================== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo en plein écran" hidden>
+    <div class="lb-stage" id="lb-stage">
+      <img class="lb-img" id="lb-img" alt="" draggable="false">
+    </div>
+    <button class="lb-close" type="button" id="lb-close" aria-label="Fermer la photo">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <div class="lb-footer">
+      <p class="lb-caption" id="lb-caption"></p>
+      <p class="lb-hint">Pincez ou touchez deux fois pour zoomer</p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p class="logo logo-sm">SCOOP<span class="logo-bang">!</span></p>
+    <p>© 2026 SCOOP! — tous les contenus et personnalités sont fictifs.</p>
+  </footer>
+</body>
+</html>
