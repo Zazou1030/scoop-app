@@ -282,7 +282,22 @@
   }
 
   function renderResults() {
-    $('#result-name').textContent = state.unlocked;
+    const name = state.unlocked;
+    const b = DATA.briefs && DATA.briefs[name];
+    $('#result-name').textContent = name;
+    $('#result-placeholder').hidden = !!b;
+    $('#result-brief').hidden = !b;
+    if (!b) {
+      $('#result-meta').textContent = '0 article exclusif · Base mise à jour aujourd’hui';
+      $('#result-brief').innerHTML = '';
+      return;
+    }
+    $('#result-meta').textContent = '1 article';
+    $('#result-brief').innerHTML = `
+      <div class="art art-${b.art} brief-art" aria-hidden="true"></div>
+      <p class="meta"><span class="tag">${escapeHTML(b.category)}</span><time datetime="${b.date}">${formatDate(b.date)}</time></p>
+      <h2 class="brief-title">${escapeHTML(typo(b.title))}</h2>
+      <p class="brief-text">${escapeHTML(b.text)}</p>`;
   }
 
   function renderDossier(d) {
@@ -334,12 +349,25 @@
             <figcaption>${escapeHTML(ph.caption)} <span class="credit">© SCOOP!</span></figcaption>
           </figure>`;
       }
+      if (b.map) {
+        return `
+          <figure class="article-figure article-map">
+            <div class="map-box" id="nearby-map" role="img" aria-label="Carte du lieu de la prise de vue, autour de votre position">
+              <p class="map-status">Localisation en cours…</p>
+            </div>
+            <figcaption>Lieu présumé de la prise de vue. <span class="credit">© OpenStreetMap</span></figcaption>
+          </figure>`;
+      }
       return '';
     }).join('');
 
     $('#article-body').querySelectorAll('.zoomable').forEach((btn) => {
       btn.addEventListener('click', () => Lightbox.open(a.photos[+btn.dataset.photo], btn));
     });
+
+    NearbyMap.unmount();
+    const mapEl = $('#nearby-map');
+    if (mapEl) NearbyMap.mount(mapEl);
 
     $('#more-list').innerHTML = d.articles.filter((o) => o !== a).map((o) => `
       <li>
@@ -352,6 +380,100 @@
         </a>
       </li>`).join('');
   }
+
+  /* ---------- Carte « prise de vue près d'ici » ----------
+     Centre la carte sur la position de la personne qui lit la page :
+     GPS du téléphone si autorisé, sinon position approximative via l'adresse IP. */
+
+  const NearbyMap = (() => {
+    const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+    let leaflet = null;   // promesse de chargement de Leaflet
+    let position = null;  // position mémorisée (une seule demande par visite)
+    let map = null;
+
+    function loadLeaflet() {
+      if (window.L) return Promise.resolve(window.L);
+      if (leaflet) return leaflet;
+      leaflet = new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = LEAFLET + 'leaflet.min.css';
+        document.head.appendChild(css);
+        const js = document.createElement('script');
+        js.src = LEAFLET + 'leaflet.min.js';
+        js.onload = () => resolve(window.L);
+        js.onerror = () => { leaflet = null; reject(new Error('Leaflet')); };
+        document.head.appendChild(js);
+      });
+      return leaflet;
+    }
+
+    function fromGPS() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) { reject(new Error('GPS')); return; }
+        navigator.geolocation.getCurrentPosition(
+          (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, precise: true }),
+          reject,
+          { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 }
+        );
+      });
+    }
+
+    function fromIP() {
+      return fetch('https://get.geojs.io/v1/ip/geo.json')
+        .then((r) => r.json())
+        .then((d) => {
+          const lat = parseFloat(d.latitude), lng = parseFloat(d.longitude);
+          if (!isFinite(lat) || !isFinite(lng)) throw new Error('IP');
+          return { lat, lng, precise: false };
+        });
+    }
+
+    function locate() {
+      if (position) return Promise.resolve(position);
+      return fromGPS().catch(fromIP).then((p) => (position = p)).catch(() => null);
+    }
+
+    function status(el, text) {
+      el.innerHTML = `<p class="map-status">${escapeHTML(text)}</p>`;
+    }
+
+    function mount(el) {
+      Promise.all([loadLeaflet(), locate()]).then(([L, p]) => {
+        if (!document.contains(el)) return; // l'article a changé entre-temps
+        if (!p) { status(el, 'Position indisponible'); return; }
+        el.innerHTML = '';
+        map = L.map(el, {
+          scrollWheelZoom: false,
+          dragging: !L.Browser.mobile, // sur téléphone, le doigt fait défiler la page
+          tap: false,
+        }).setView([p.lat, p.lng], p.precise ? 16 : 13);
+        map.attributionControl.setPrefix(false);
+        // Carte OpenStreetMap (noms dans la langue du pays : en français en France), passée en sombre
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          className: 'map-tiles-dark',
+          attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+        }).addTo(map);
+        const pink = '#ff1f8e';
+        L.circle([p.lat, p.lng], {
+          radius: p.precise ? 220 : 1500,
+          color: pink, weight: 2, fillColor: pink, fillOpacity: 0.18,
+        }).addTo(map);
+        L.circleMarker([p.lat, p.lng], {
+          radius: 7, color: '#fff', weight: 2, fillColor: pink, fillOpacity: 1,
+        }).addTo(map);
+      }).catch(() => {
+        if (document.contains(el)) status(el, 'Carte indisponible hors connexion');
+      });
+    }
+
+    function unmount() {
+      if (map) { map.remove(); map = null; }
+    }
+
+    return { mount, unmount };
+  })();
 
   /* ---------- Visionneuse plein écran avec zoom tactile ---------- */
 

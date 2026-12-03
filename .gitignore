@@ -1,3 +1,7 @@
 # Photos originales (PNG haute définition) : conservées en local uniquement.
 # Le site utilise les versions optimisées images/victor/*.webp.
 images/victor/*.png
+
+# Fichiers système Windows
+desktop.ini
+Thumbs.db

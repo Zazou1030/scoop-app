@@ -3,7 +3,7 @@
    Pensez à incrémenter CACHE_VERSION à chaque mise en ligne.
    ========================================================= */
 
-const CACHE_VERSION = 'scoop-v4';
+const CACHE_VERSION = 'scoop-v8';
 
 // Chemins relatifs à l'emplacement de sw.js (compatible GitHub Pages)
 const PRECACHE_URLS = [

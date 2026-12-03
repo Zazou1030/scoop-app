@@ -6,7 +6,8 @@ Tous les contenus, personnalités, articles et photos présentés sont **entièr
 
 ## Technique
 
-- HTML, CSS et JavaScript natifs, sans framework ni dépendance externe.
+- HTML, CSS et JavaScript natifs, sans framework.
+- Carte de l'article « vidéo anonyme » : Leaflet (cdnjs) + fonds OpenStreetMap, centrée sur la position du lecteur (GPS si autorisé, sinon position approximative via get.geojs.io). Nécessite une connexion.
 - Aucun backend : site statique hébergé sur GitHub Pages.
 - Application web progressive (PWA) : installable sur smartphone et consultable hors ligne.
 - Conçue en priorité pour mobile.
